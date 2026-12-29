@@ -1,117 +1,107 @@
 "use strict";
 
 const viewer = document.querySelector(".corpus-viewer");
-const chooser = viewer.querySelector("input");
 const select = viewer.querySelector("select");
 const score = viewer.querySelector(".corpus-score");
-const download = viewer.querySelector(".corpus-download");
 const notice = viewer.querySelector("[role=status]");
 const heading = viewer.querySelector("h3");
-const scoreControls = viewer.querySelector(".corpus-score-controls");
 const methods = document.querySelectorAll(".corpus-table button");
-const archives = new Map();
+const indexUrl = new URL("/assets/notation/index.json", location.href);
+const archiveCache = new Map();
+let indexPromise;
+let entries = [];
 let current;
 let revision = 0;
 let displayUrls = [];
 
 function clearScore() {
   score.replaceChildren();
-  download.hidden = true;
-  download.removeAttribute("href");
   for (const url of displayUrls) URL.revokeObjectURL(url);
   displayUrls = [];
 }
 
-function objectUrl(data, type) {
-  const url = URL.createObjectURL(new Blob([data], { type }));
-  displayUrls.push(url);
-  return url;
+async function getIndex() {
+  indexPromise ??= fetch(indexUrl).then(response => {
+    if (!response.ok) throw new Error("Missing score index");
+    return response.json();
+  }).catch(error => {
+    indexPromise = null;
+    throw error;
+  });
+  return indexPromise;
 }
 
-function extract(bytes, paths) {
-  const selected = new Set(paths);
-  return fflate.unzipSync(bytes, { filter: file => selected.has(file.name) });
-}
-
-function indexArchive(bytes, method) {
-  const { "catalog.json": catalog } = extract(bytes, ["catalog.json"]);
-  const data = JSON.parse(fflate.strFromU8(catalog));
-  const entries = data.entries.filter(entry => entry.method === method);
-  if (!entries.length) throw new Error("Missing method");
-  archives.set(method, { bytes, entries });
-}
-
-function openScore() {
-  clearScore();
-  const archive = archives.get(current.dataset.method);
-  const entry = select.value === "" ? null : archive?.entries[Number(select.value)];
-  if (!entry) return;
-  try {
-    const contents = extract(archive.bytes, [entry.musicxml, ...entry.engravings]);
-    if (!contents[entry.musicxml] || !entry.engravings.length) throw new Error("Missing score");
-    for (const [index, path] of entry.engravings.entries()) {
-      if (!contents[path]) throw new Error("Missing page");
-      const image = document.createElement("img");
-      image.src = objectUrl(contents[path], "image/svg+xml");
-      image.alt = `${select.selectedOptions[0].textContent} · ${index + 1}`;
-      score.append(image);
-    }
-    download.href = objectUrl(contents[entry.musicxml], "application/vnd.recordare.musicxml+xml");
-    download.download = entry.musicxml.split("/").at(-1);
-    download.hidden = false;
-    notice.textContent = "";
-  } catch {
-    clearScore();
-    notice.textContent = viewer.dataset.error;
+async function getArchive(filename) {
+  if (!archiveCache.has(filename)) {
+    const request = fetch(new URL(filename, indexUrl)).then(async response => {
+      if (!response.ok) throw new Error("Missing score archive");
+      return JSON.parse(fflate.strFromU8(fflate.gunzipSync(new Uint8Array(await response.arrayBuffer()))));
+    }).catch(error => {
+      archiveCache.delete(filename);
+      throw error;
+    });
+    archiveCache.set(filename, request);
   }
-}
-
-function listScores() {
-  const archive = archives.get(current.dataset.method);
-  scoreControls.hidden = !archive;
-  if (!archive) return;
-  select.replaceChildren(new Option(viewer.dataset.choose, ""));
-  for (const [index, entry] of archive.entries.entries()) {
-    const [, section, number, variant] = entry.source_identifier.split("_");
-    const label = [
-      `${viewer.dataset.section} ${section} · ${viewer.dataset.exercise} ${number}`,
-      variant === "accompaniment" ? viewer.dataset.accompaniment : variant,
-    ].filter(Boolean).join(" · ");
-    select.add(new Option(label, String(index)));
-  }
-  notice.textContent = "";
+  return archiveCache.get(filename);
 }
 
 for (const button of methods) {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
     current?.setAttribute("aria-expanded", "false");
     current = button;
     current.setAttribute("aria-expanded", "true");
     heading.textContent = current.textContent;
     viewer.hidden = false;
-    chooser.value = "";
-    clearScore();
-    revision++;
-    notice.textContent = "";
-    listScores();
+    select.disabled = true;
+    select.replaceChildren(new Option(viewer.dataset.choose, ""));
     heading.focus();
+    clearScore();
+    const localRevision = ++revision;
+    notice.textContent = viewer.dataset.loading;
+    try {
+      const index = await getIndex();
+      if (revision !== localRevision) return;
+      entries = index[button.dataset.method];
+      for (const [position, [, section, number, variant]] of entries.entries()) {
+        const label = [
+          `${viewer.dataset.section} ${section} · ${viewer.dataset.exercise} ${number}`,
+          variant === "accompaniment" ? viewer.dataset.accompaniment : variant,
+        ].filter(Boolean).join(" · ");
+        select.add(new Option(label, String(position)));
+      }
+      select.disabled = false;
+      notice.textContent = "";
+    } catch {
+      if (revision === localRevision) notice.textContent = viewer.dataset.error;
+    }
   });
 }
 
-chooser.addEventListener("change", async () => {
-  const file = chooser.files[0];
-  if (!file) return;
+select.addEventListener("change", async () => {
   const localRevision = ++revision;
-  const method = current.dataset.method;
   clearScore();
-  scoreControls.hidden = true;
+  notice.textContent = "";
+  if (select.value === "") return;
+  const [id, , , , filename] = entries[Number(select.value)];
+  const label = select.selectedOptions[0].textContent;
   notice.textContent = viewer.dataset.loading;
   try {
-    indexArchive(new Uint8Array(await file.arrayBuffer()), method);
-    if (localRevision === revision) listScores();
+    const archive = await getArchive(filename);
+    if (revision !== localRevision) return;
+    for (const [index, svg] of archive[id].entries()) {
+      const src = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+      displayUrls.push(src);
+      const image = document.createElement("img");
+      image.src = src;
+      image.alt = `${label} · ${index + 1}`;
+      if (index) image.loading = "lazy";
+      score.append(image);
+    }
+    notice.textContent = "";
   } catch {
-    if (localRevision === revision) notice.textContent = viewer.dataset.error;
+    if (revision === localRevision) {
+      clearScore();
+      notice.textContent = viewer.dataset.error;
+    }
   }
 });
-
-select.addEventListener("change", openScore);

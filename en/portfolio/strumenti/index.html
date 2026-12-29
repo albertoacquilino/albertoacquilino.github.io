@@ -51,6 +51,7 @@
             <p>The materials include scans, ABC transcriptions, MusicXML scores, and musical metadata. The corpus will grow as new batches are released.</p>
             <h2>Exercises in the corpus</h2>
             <p>68.4 MB in three ZIP archives on Zenodo.</p>
+            <p>Browse the scores here. Request access on Zenodo for the MusicXML files or complete archives.</p>
             <table class="corpus-table">
                 <thead><tr><th scope="col">Instrument</th><th scope="col">Method</th><th scope="col">Exercises</th></tr></thead>
                 <tbody>
@@ -59,20 +60,15 @@
                     <tr><td>Violin</td><th scope="row"><button type="button" data-method="de Bériot" aria-controls="corpus-viewer" aria-expanded="false">de Bériot</button></th><td>140</td></tr>
                 </tbody>
             </table>
-            <section id="corpus-viewer" class="corpus-viewer" hidden data-choose="Choose an exercise" data-loading="Loading…" data-error="Could not open the file. Check that the ZIP matches the selected method." data-section="Section" data-exercise="Exercise" data-accompaniment="Accompaniment">
+            <section id="corpus-viewer" class="corpus-viewer" hidden data-choose="Choose an exercise" data-loading="Loading…" data-error="Could not load the score. Try selecting the method or exercise again." data-section="Section" data-exercise="Exercise" data-accompaniment="Accompaniment">
                 <h3 tabindex="-1"></h3>
-                <div class="corpus-picker">
-                    <p>Your browser opens the file locally on your device.</p>
-                    <label for="corpus-file">Open an archive obtained from Zenodo</label>
-                    <input id="corpus-file" type="file" accept=".zip,application/zip">
-                </div>
                 <p role="status"></p>
-                <div class="corpus-score-controls" hidden>
+                <div class="corpus-score-controls">
                     <label for="corpus-exercise">Choose an exercise</label>
                     <select id="corpus-exercise"></select>
                 </div>
                 <div class="corpus-score"></div>
-                <p><a class="corpus-download" download hidden>Download MusicXML</a></p>
+                <p><a href="https://doi.org/10.5281/zenodo.25771184">Download files on Zenodo</a></p>
             </section>
             <h2>Research access</h2>
             <p>Access to the files requires approval. Include your affiliation, project, and intended use in your email. In publications that use the corpus, cite the DOI of the version you used.</p>
