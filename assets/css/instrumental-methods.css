@@ -1,0 +1,52 @@
+.corpus-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.corpus-table th,
+.corpus-table td {
+  padding: .55rem .5rem;
+  border-bottom: 1px solid var(--border, #d5dce4);
+  text-align: left;
+}
+
+.corpus-table th:last-child,
+.corpus-table td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.corpus-table button {
+  border: 0;
+  padding: .25rem 0;
+  background: transparent;
+  color: var(--primary, #2d6cdf);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.corpus-viewer label {
+  display: block;
+  margin: .75rem 0 .3rem;
+}
+
+.corpus-viewer select,
+.corpus-viewer input {
+  max-width: 100%;
+  font: inherit;
+}
+
+.corpus-score img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: .8rem 0;
+  background: white;
+}
+
+.corpus-viewer [hidden] {
+  display: none;
+}

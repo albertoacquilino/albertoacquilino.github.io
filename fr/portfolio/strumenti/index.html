@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="/assets/css/style.css" rel="stylesheet">
+    <link href="/assets/css/instrumental-methods.css" rel="stylesheet">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,10 +46,34 @@
     <main id="main-content">
         <p><a href="/fr/portfolio.html" class="plain-link strong">← Retour au portfolio</a></p>
         <section class="project-overview">
-            <img src="/assets/instrumental-methods-cover.webp" alt="Trompette, clarinette et violon à côté de papier à musique" class="cover-image" width="960" height="640">
             <h1 class="project-title">Méthodes instrumentales<span class="project-subtitle">Un corpus d’exercices vérifiés pour la recherche sur la notation musicale.</span></h1>
             <p><strong>Trompette et cornet · Clarinette · Violon</strong></p>
             <p>Les ressources comprennent des scans, des transcriptions ABC, des partitions MusicXML et des métadonnées musicales. Le corpus s’enrichira au fil des publications.</p>
+            <h2>Exercices du corpus</h2>
+            <p>68,4 Mo répartis dans trois archives ZIP sur Zenodo.</p>
+            <table class="corpus-table">
+                <thead><tr><th scope="col">Instrument</th><th scope="col">Méthode</th><th scope="col">Exercices</th></tr></thead>
+                <tbody>
+                    <tr><td>Trompette et cornet</td><th scope="row"><button type="button" data-method="Arban" aria-controls="corpus-viewer" aria-expanded="false">Arban</button></th><td>189</td></tr>
+                    <tr><td>Clarinette</td><th scope="row"><button type="button" data-method="Klosé" aria-controls="corpus-viewer" aria-expanded="false">Klosé</button></th><td>283</td></tr>
+                    <tr><td>Violon</td><th scope="row"><button type="button" data-method="de Bériot" aria-controls="corpus-viewer" aria-expanded="false">de Bériot</button></th><td>140</td></tr>
+                </tbody>
+            </table>
+            <section id="corpus-viewer" class="corpus-viewer" hidden data-choose="Choisir un exercice" data-loading="Chargement…" data-error="Impossible d’ouvrir le fichier. Vérifiez que le ZIP correspond à la méthode choisie." data-section="Section" data-exercise="Exercice" data-accompaniment="Accompagnement">
+                <h3 tabindex="-1"></h3>
+                <div class="corpus-picker">
+                    <p>Le navigateur ouvre le fichier localement sur votre appareil.</p>
+                    <label for="corpus-file">Ouvrir une archive obtenue sur Zenodo</label>
+                    <input id="corpus-file" type="file" accept=".zip,application/zip">
+                </div>
+                <p role="status"></p>
+                <div class="corpus-score-controls" hidden>
+                    <label for="corpus-exercise">Choisir un exercice</label>
+                    <select id="corpus-exercise"></select>
+                </div>
+                <div class="corpus-score"></div>
+                <p><a class="corpus-download" download hidden>Télécharger le MusicXML</a></p>
+            </section>
             <h2>Accès pour la recherche</h2>
             <p>L’accès aux fichiers est soumis à autorisation. Indiquez par e-mail votre affiliation, votre projet et l’usage prévu. Dans toute publication utilisant le corpus, citez le DOI de la version utilisée.</p>
             <div class="cta-center"><a class="button" href="https://doi.org/10.5281/zenodo.25771184">Notice Zenodo et citation</a></div>
@@ -57,5 +82,7 @@
     </main>
     <script src="/assets/js/script.js"></script>
     <script src="/assets/js/lang.js"></script>
+    <script src="/assets/vendor/fflate-0.8.2.js" defer></script>
+    <script src="/assets/js/instrumental-methods.js" defer></script>
 </body>
 </html>

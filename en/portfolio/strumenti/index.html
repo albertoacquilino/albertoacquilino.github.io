@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="/assets/css/style.css" rel="stylesheet">
+    <link href="/assets/css/instrumental-methods.css" rel="stylesheet">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,10 +46,34 @@
     <main id="main-content">
         <p><a href="/en/portfolio.html" class="plain-link strong">← Back to Portfolio</a></p>
         <section class="project-overview">
-            <img src="/assets/instrumental-methods-cover.webp" alt="Trumpet, clarinet and violin beside staff paper" class="cover-image" width="960" height="640">
             <h1 class="project-title">Instrumental Methods<span class="project-subtitle">A corpus of reviewed exercises for music notation research.</span></h1>
             <p><strong>Trumpet and cornet · Clarinet · Violin</strong></p>
             <p>The materials include scans, ABC transcriptions, MusicXML scores, and musical metadata. The corpus will grow as new batches are released.</p>
+            <h2>Exercises in the corpus</h2>
+            <p>68.4 MB in three ZIP archives on Zenodo.</p>
+            <table class="corpus-table">
+                <thead><tr><th scope="col">Instrument</th><th scope="col">Method</th><th scope="col">Exercises</th></tr></thead>
+                <tbody>
+                    <tr><td>Trumpet and cornet</td><th scope="row"><button type="button" data-method="Arban" aria-controls="corpus-viewer" aria-expanded="false">Arban</button></th><td>189</td></tr>
+                    <tr><td>Clarinet</td><th scope="row"><button type="button" data-method="Klosé" aria-controls="corpus-viewer" aria-expanded="false">Klosé</button></th><td>283</td></tr>
+                    <tr><td>Violin</td><th scope="row"><button type="button" data-method="de Bériot" aria-controls="corpus-viewer" aria-expanded="false">de Bériot</button></th><td>140</td></tr>
+                </tbody>
+            </table>
+            <section id="corpus-viewer" class="corpus-viewer" hidden data-choose="Choose an exercise" data-loading="Loading…" data-error="Could not open the file. Check that the ZIP matches the selected method." data-section="Section" data-exercise="Exercise" data-accompaniment="Accompaniment">
+                <h3 tabindex="-1"></h3>
+                <div class="corpus-picker">
+                    <p>Your browser opens the file locally on your device.</p>
+                    <label for="corpus-file">Open an archive obtained from Zenodo</label>
+                    <input id="corpus-file" type="file" accept=".zip,application/zip">
+                </div>
+                <p role="status"></p>
+                <div class="corpus-score-controls" hidden>
+                    <label for="corpus-exercise">Choose an exercise</label>
+                    <select id="corpus-exercise"></select>
+                </div>
+                <div class="corpus-score"></div>
+                <p><a class="corpus-download" download hidden>Download MusicXML</a></p>
+            </section>
             <h2>Research access</h2>
             <p>Access to the files requires approval. Include your affiliation, project, and intended use in your email. In publications that use the corpus, cite the DOI of the version you used.</p>
             <div class="cta-center"><a class="button" href="https://doi.org/10.5281/zenodo.25771184">Zenodo record and citation</a></div>
@@ -57,5 +82,7 @@
     </main>
     <script src="/assets/js/script.js"></script>
     <script src="/assets/js/lang.js"></script>
+    <script src="/assets/vendor/fflate-0.8.2.js" defer></script>
+    <script src="/assets/js/instrumental-methods.js" defer></script>
 </body>
 </html>
