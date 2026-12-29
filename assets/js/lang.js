@@ -57,15 +57,12 @@ function getCurrentSlug(pathname = window.location.pathname) {
     segments.shift();
   }
 
-  let slug = segments.pop() || "index.html";
+  if (segments.length === 0) return "index.html";
 
-  if (slug.endsWith("/")) {
-    slug = "index.html";
-  } else if (!slug.includes(".")) {
-    slug = `${slug}.html`;
-  }
-
-  return slug || "index.html";
+  const lastSegment = segments.at(-1);
+  const slug = segments.join("/");
+  if (segments.length > 1 && pathname.endsWith("/")) return `${slug}/`;
+  return lastSegment.includes(".") ? slug : `${slug}.html`;
 }
 
 function buildLangUrl(lang) {
