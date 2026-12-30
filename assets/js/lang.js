@@ -67,7 +67,10 @@ function getCurrentSlug(pathname = window.location.pathname) {
 
 function buildLangUrl(lang) {
   const targetLang = sanitizeLanguage(lang) || "en";
-  const slug = getCurrentSlug();
+  let slug = getCurrentSlug();
+  if (/^portfolio\/(instruments|strumenti)(\/index\.html|\/|\.html)?$/.test(slug)) {
+    slug = targetLang === "en" ? "portfolio/instruments/" : "portfolio/strumenti/";
+  }
   const search = typeof window !== "undefined" ? window.location.search : "";
   const hash = typeof window !== "undefined" ? window.location.hash : "";
   return `/${targetLang}/${slug}${search || ""}${hash || ""}`;

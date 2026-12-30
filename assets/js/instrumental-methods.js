@@ -8,6 +8,7 @@ const heading = viewer.querySelector("h3");
 const methods = document.querySelectorAll(".corpus-table button");
 const indexUrl = new URL("/assets/notation/index.json", location.href);
 const archiveCache = new Map();
+const exerciseOrder = new Intl.Collator("en", { numeric: true });
 let indexPromise;
 let entries = [];
 let current;
@@ -61,7 +62,11 @@ for (const button of methods) {
     try {
       const index = await getIndex();
       if (revision !== localRevision) return;
-      entries = index[button.dataset.method];
+      entries = [...index[button.dataset.method]].sort((a, b) =>
+        exerciseOrder.compare(a[1], b[1]) ||
+        exerciseOrder.compare(a[2], b[2]) ||
+        exerciseOrder.compare(a[3], b[3])
+      );
       for (const [position, [, section, number, variant]] of entries.entries()) {
         const label = [
           `${viewer.dataset.section} ${section} · ${viewer.dataset.exercise} ${number}`,
