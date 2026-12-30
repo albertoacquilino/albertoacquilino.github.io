@@ -6,7 +6,7 @@ const score = viewer.querySelector(".corpus-score");
 const notice = viewer.querySelector("[role=status]");
 const heading = viewer.querySelector("h3");
 const methods = document.querySelectorAll(".corpus-table button");
-const indexUrl = new URL("/assets/notation/index.json", location.href);
+const indexUrl = new URL("/assets/notation/index.json?v=1.1.0", location.href);
 const archiveCache = new Map();
 const exerciseOrder = new Intl.Collator("en", { numeric: true });
 let indexPromise;
@@ -51,7 +51,7 @@ for (const button of methods) {
     current?.setAttribute("aria-expanded", "false");
     current = button;
     current.setAttribute("aria-expanded", "true");
-    heading.textContent = current.textContent;
+    heading.textContent = `${current.textContent} · ${current.dataset.instrument}`;
     viewer.hidden = false;
     select.disabled = true;
     select.replaceChildren(new Option(viewer.dataset.choose, ""));
