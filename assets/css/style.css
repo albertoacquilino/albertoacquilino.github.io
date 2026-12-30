@@ -520,6 +520,8 @@ p {
 .mei-thumb img {
   max-width: 240px;
   width: 85%;
+  background-color: #fff;
+  border-radius: var(--radius);
 }
 
 .hh-thumb img {
