@@ -6,7 +6,7 @@ const score = viewer.querySelector(".corpus-score");
 const notice = viewer.querySelector("[role=status]");
 const heading = viewer.querySelector("h3");
 const methods = document.querySelectorAll(".corpus-table button");
-const indexUrl = new URL("/assets/notation/index.json?v=1.1.0", location.href);
+const indexUrl = new URL("/assets/notation/index.json?v=1.2.0", location.href);
 const archiveCache = new Map();
 const exerciseOrder = new Intl.Collator("en", { numeric: true });
 let indexPromise;
@@ -14,6 +14,21 @@ let entries = [];
 let current;
 let revision = 0;
 let displayUrls = [];
+
+function localizeKey(key) {
+  if (!key) return viewer.dataset.keyUnknown;
+  const language = document.documentElement.lang;
+  const match = /^([A-G])([#b]?) (major|minor)$/.exec(key);
+  if (!match) return key;
+  const [, tonic, accidental, mode] = match;
+  const symbol = { "#": "♯", b: "♭" }[accidental] ?? "";
+  if (language !== "it" && language !== "fr") return `${tonic}${symbol} ${mode}`;
+  const notes = { C: "Do", D: "Re", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si" };
+  const label = language === "it"
+    ? { major: "maggiore", minor: "minore" }[mode]
+    : { major: "majeur", minor: "mineur" }[mode];
+  return `${notes[tonic]}${symbol} ${label}`;
+}
 
 function clearScore() {
   score.replaceChildren();
@@ -87,7 +102,7 @@ select.addEventListener("change", async () => {
   clearScore();
   notice.textContent = "";
   if (select.value === "") return;
-  const [id, , , , filename] = entries[Number(select.value)];
+  const [id, , , , filename, writtenKey] = entries[Number(select.value)];
   const label = select.selectedOptions[0].textContent;
   notice.textContent = viewer.dataset.loading;
   try {
@@ -102,7 +117,7 @@ select.addEventListener("change", async () => {
       if (index) image.loading = "lazy";
       score.append(image);
     }
-    notice.textContent = "";
+    notice.textContent = `${viewer.dataset.keyLabel} · ${localizeKey(writtenKey)}`;
   } catch {
     if (revision === localRevision) {
       clearScore();
